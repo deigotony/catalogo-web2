@@ -1,6 +1,6 @@
 const app=require("./app");
 const sequelize=require('./config/database');
-const PORT=8080;
+const PORT=process.env.PORT;
 
 /*const express=require('express');
 const session=require('express-session');

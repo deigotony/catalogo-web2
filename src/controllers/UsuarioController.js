@@ -50,7 +50,7 @@ class UsuarioController {
     }
     async login(req, res){
         try{
-            console.log("Dados recebidos no login:", req.body); // <-- ADICIONE ESTA LINHA
+            console.log("Dados recebidos no login:", req.body);
             const {email, senha} = req.body;
             const usuario = await usuarioService.autenticar({email, senha});
 
@@ -61,7 +61,7 @@ class UsuarioController {
             res.setHeader('Set-Cookie', `sessionId=${sessionId}; Path=/; HttpOnly`);
             return res.status(200).json({sucesso: 'login realizado com sucesso', usuario});
         }catch(error){
-            console.log("Erro capturado no service:", error.message); // <-- ADICIONE ESTA LINHA
+            console.log("Erro capturado no service:", error.message); 
             return res.status(400).json({erro: error.message});
         }
     }
