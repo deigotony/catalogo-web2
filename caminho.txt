@@ -7,12 +7,11 @@ app.js: configura middleware e rotas do express (exemplo: app.use(/usuarios, usu
 server.js: importa app.js; roda o servidor em uma porta (app.listen(3000, ()=>{...}))
 
 testes:
-testes com transações (para dar rollback)
-testar cada camada descrita anteriormente, começando do mais baixo até o mais em cima
+
 configurar o package.json para rodar a suite de testes
 (por ora estamos usando códigos HTTP de erro genéricos (400))
 atualização: 
-cucumber para integração (controler->camadas inferiores), jest pro resto
+cucumber para integração (manda uma requisição pro app.js e vai descendo as camadas)
 
 
 mudanças:
@@ -22,4 +21,4 @@ substituir dados JSON por banco de dados (SQLite3 + Sequelize) e fazer as devida
 *: (deletei o diretório js/ contendo arquivo script.js)
 
 pra funcionar precisa de:
-node, express, sqlite, jest, supertest, sequelize, cls-hooked
+node, express, sqlite, jest, supertest, sequelize, cucumber, dotenv, jwt

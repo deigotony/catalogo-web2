@@ -3,44 +3,47 @@ Funcionalidade: Funcionalidades de usuário
 Cenário: Cadastro de usuário válido
     Dado que não estou autenticado
     E não existe usuário "<email>"
-    Quando insiro o email "<email>"
-    E a senha "<senha>"
+    Quando tento cadastrar email "<email>", senha "<senha>" e nome "<nome>"
     Então a conta deve ser criada
     E o código retornado deve ser 200
 
     Exemplos:
-        |email|senha|
-        |teste@gmail.com|123|
+        |nome|email|senha|
+        |teste|teste@gmail.com|123|
+
 Cenário: Cadastro de usuário já existente
     Dado que não estou autenticado
     E existe um usuário "<email>"
-    Quando insiro email "<email>"
+    Quando tento cadastrar email "<email>"
     Então a conta não deve ser criada
     E o código retornado deve ser erro 409
 
     Exemplos:
-        |email|senha|
-        |teste@gmail.com|123|
+        |email|
+        |teste@gmail.com|
+
 Cenário: Login de usuário válido
     Dado que não estou autenticado
     E existe um usuário "<email>" com senha "<senha>"
-    Quando faço login "<email>" com senha "<senha>"
+    Quando faço login com email "<email>" e senha "<senha>"
     Então devo estar autenticado com email e senha informados
     E o código retornado deve ser 200
 
     Exemplos:
         |email|senha|
         |teste@gmail.com|123|
+
 Cenário: Login de usuário com senha incorreta
     Dado que não estou autenticado
-    E existe um usuário "<email>" com senha "<senha>"
-    Quando faço login "<email>" com senha diferente de "<senha>"
+    E existe um usuário "<email>" com senha "<senha1>"
+    Quando faço login "<email>" com senha "<senha2>"
     Então não devo estar autenticado
     E o código retornado deve ser erro 401
 
     Exemplos:
-        |email|senha|
-        |teste@gmail.com|123|
+        |email|senha1|senha2|
+        |teste@gmail.com|123|321|
+
 Cenário: Login de usuário inexistente
     Dado que não estou autenticado
     E não existe um usuário "<email>"

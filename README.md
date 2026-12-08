@@ -169,7 +169,7 @@ significativa de desempenho.
     regras da plataforma.
 
 ## 10 . Como executar:
-```npm run```
+```npm start```
 
 ------------------------------------------------------------------------
 

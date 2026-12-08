@@ -1,5 +1,6 @@
 const app=require("./app");
 const sequelize=require('./config/database');
+require('dotenv').config();
 const PORT=process.env.PORT;
 
 /*const express=require('express');
