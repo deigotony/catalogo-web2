@@ -1,106 +1,114 @@
 const { loadFeature, defineFeature } = require('jest-cucumber');
 
-const feature = loadFeature('./features/usuario.feature');
-
+const feature = loadFeature('features/usuario.feature');
+const {QueryTypes}=require('sequelize');
 const app=require('../src/app');
 const request=require("supertest");
+//jest.setTimeout(10000);
 const sequelize=require("../src/config/database");
 const jwt=require('jsonwebtoken');
-
+// preciso configurar a senha no jwt ainda
+//esses logins tao tudo errado, executando o mesmo teste de cadastro
 defineFeature(feature, (test)=>{
-    beforeAll(async ()=>{await sequelize.authenticate()});
-
+    beforeAll(async ()=>{await sequelize.authenticate();
+        await sequelize.sync();
+    });
+    let res, token;
     test('Cadastro de usuário válido', ({when, given, and, then})=>{
-        let resultado, email, senha, nome;
-        given('que não estou autenticado');
-        and(/^não existe usuário "(.*)"$/, async (e)=>{
+        given('que não estou autenticado', ()=>{});
+        and(/^não existe usuário (.*)$/, async (e)=>{
             await sequelize.query('DELETE FROM usuarios WHERE email= ?', {replacements: [e]});
         });
-        when(/^tento cadastrar email "(.*)", senha "(.*)" e nome "(.*)"$/, (e, s, n)=>{
-            email=e;
-            senha=s;
-            nome=n;
-        });
-        then('a conta deve ser criada', async ()=>{
-            resultado = await request(app).post('/usuarios').send({
-                nome, senha, email
+        when(/^tento cadastrar email (.*), senha (.*) e nome (.*)$/, async (e, s, n)=>{
+            res = await request(app).post('/usuarios').send({
+                nome: n, senha: s, email: e
             });
+            
         });
-        and('o código retornado deve ser 200', ()=>expect(resultado.status).toBe(200));
+        then('a conta deve ser criada', ()=>{});
+        and('o código retornado deve ser 201', ()=>expect(res.status).toBe(201));
     });
-
+    
     test('Cadastro de usuário já existente', ({when, given, and, then})=>{
-        let resultado, email, senha, nome;
-        given('que não estou autenticado');
-        and(/^existe um usuário "(.*)"$/, async (e)=>{
-            await sequelize.query('INSERT INTO usuarios (nome, email, senha) VALUES (? ? ?)', {replacements: ['teste', e, '123']});
-        });
-        when(/^tento cadastrar email "(.*)"$/, async (e)=>{
-            resultado=await request(app).post('/usuarios').send({
+        given('que não estou autenticado', ()=>{});
+        and(/^existe um usuário (.*)$/, async (e)=>{
+            const q=await sequelize.query('SELECT * FROM usuarios WHERE email=?', {replacements: [e], type: QueryTypes.SELECT});
+            if (q.length===0){
+                await sequelize.query('INSERT INTO usuarios (nome, email, senha) VALUES (?, ?, ?)', {replacements: ['teste', e, '123']});
+            }
+        })
+        when(/^tento cadastrar email (.*)$/, async (email)=>{
+            res=await request(app).post('/usuarios').send({
                 nome: 'a',
-                email: e,
+                email,
                 senha: 'a'
             });
         });
-        then('a conta não deve ser criada');
-        and('o código retornado deve ser erro 409', ()=>expect(resultado.status).toBe(409));
+        then('a conta não deve ser criada', ()=>{});
+        and('o código retornado deve ser erro 409', ()=>expect(res.status).toBe(409));
     });
 
     test('Login de usuário válido', ({when, given, and, then})=>{
-        let resultado, email, senha, nome;
-        given('que não estou autenticado');
-        and(/^existe um usuário "(.*)" com senha "(.*)"$/, async (e, s)=>{
-            sequelize.query('DELETE FROM usuarios WHERE email= ?', {replacements: [e]});
+        given('que não estou autenticado', ()=>{});
+        and(/^existe um usuário (.*) com senha (.*)$/, async (e, s)=>{
+            const q=await sequelize.query('SELECT * FROM usuarios WHERE email=?', {replacements: [e], type: QueryTypes.SELECT});
+            if (q.length===0){
+                await sequelize.query('INSERT INTO usuarios (nome, email, senha) VALUES (?, ?, ?)', {replacements: ['teste', e, s]});
+            }
         });
-        when(/^faço login com email "(.*)" e senha "(.*)"$/, (e, s, n)=>{
-            email=e;
-            senha=s;
-            nome=n;
+        when(/^faço login com email (.*) e senha (.*)$/, async (email, senha)=>{
+            res=await request(app).post('/usuarios/login').send({
+                email,
+                senha
+            })
         });
-        then('devo estar autenticado com email e senha informados', async ()=>{
-            resultado = await request(app).post('/usuarios').send({
-                nome, senha, email
-            });
+        then('devo estar autenticado com email e senha informados', ()=>{
+            token=res.body.token;
+            expect(token).toBeDefined();
+            expect(()=>{
+                jwt.verify(token, process.env.JWT_SECRET);
+            }).not.toThrow();
         });
-        and('o código retornado deve ser 200', ()=>expect(resultado.status).toBe(200));
+        and('o código retornado deve ser 200', ()=>expect(res.status).toBe(200));
     });
 
     test('Login de usuário com senha incorreta', ({when, given, and, then})=>{
-        let resultado, email, senha, nome;
-        given('que não estou autenticado');
-        and(/^existe um usuário "(.*)" com senha "(.*)"$/, async (e, s)=>{
-            sequelize.query('DELETE FROM usuarios WHERE email= ?', {replacements: [e]});
+        given('que não estou autenticado', ()=>{});
+        and(/^existe um usuário (.*) com senha (.*)$/, async (e, s)=>{
+            const q=await sequelize.query('SELECT * FROM usuarios WHERE email=?', {replacements: [e], type: QueryTypes.SELECT});
+            if (q.length===0){
+                await sequelize.query('INSERT INTO usuarios (nome, email, senha) VALUES (?, ?, ?)', {replacements: ['teste', e, s]});
+            }
         });
-        when(/^faço login "(.*)" com senha "(.*)"$/, (e, s, n)=>{
-            email=e;
-            senha=s;
-            nome=n;
+        when(/^faço login (.*) com senha (.*)$/, async (email, senha)=>{
+            resposta=await request(app).post('/usuarios/login').send({
+                email,
+                senha
+            })
         });
-        then('não devo estar autenticado', async ()=>{
-            resultado = await request(app).post('/usuarios').send({
-                nome, senha, email
-            });
+        then('não devo estar autenticado', ()=>{
+            token=res.body.token;
+            expect(token).not.toBeDefined();
         });
-        and('o código retornado deve ser erro 401', ()=>expect(resultado.status).toBe(200));
+        and('o código retornado deve ser erro 401', ()=>expect(res.status).toBe(401));
     });
 
     test('Login de usuário inexistente', ({when, given, and, then})=>{
-        let resultado, email, senha, nome;
-        given('que não estou autenticado');
-        and(/^não existe um usuário "(.*)"$/, async (e, s)=>{
-            sequelize.query('DELETE FROM usuarios WHERE email= ?', {replacements: [e]});
+        given('que não estou autenticado', ()=>{});
+        and(/^não existe um usuário (.*)$/, async (e)=>{
+            await sequelize.query('DELETE FROM usuarios WHERE email= ?', {replacements: [e]});
         });
-        when(/^faço login "(.*)"$/, (e, s, n)=>{
-            email=e;
-            senha=s;
-            nome=n;
-        });
-        then('não devo estar autenticado', async ()=>{
-            resultado = await request(app).post('/usuarios').send({
-                nome, senha, email
+        when(/^faço login (.*)$/, async (email)=>{
+            res = await request(app).post('/usuarios/login').send({
+                email, senha: '123'
             });
         });
-        and('o código retornado deve ser 404', ()=>expect(resultado.status).toBe(200));
+        then('não devo estar autenticado', async ()=>{
+            token=res.body.token;
+            expect(token).not.toBeDefined();
+        });
+        and('o código retornado deve ser 401', ()=>expect(res.status).toBe(401));
     });
+
 });
 

@@ -12,7 +12,7 @@ configurar o package.json para rodar a suite de testes
 (por ora estamos usando códigos HTTP de erro genéricos (400))
 atualização: 
 cucumber para integração (manda uma requisição pro app.js e vai descendo as camadas)
-
+obs: deletar banco de dados pq tem timestamps inuteis
 
 mudanças:
 tirar as rotas de server.js e jogar para as camadas de routes e services

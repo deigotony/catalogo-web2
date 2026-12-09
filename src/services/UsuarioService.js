@@ -7,17 +7,17 @@ class UsuarioService {
 
     async cadastrarUsuario({nome, email, senha}){
         if(!nome || !email || !senha){
-            throw new Error('todos os campos são obrigatórios');
+            throw ({erro: 'todos os campos são obrigatórios', status: 400});
         }
 
         const usuariosExistentes = await this.repository.listarTodos({email: email});
         if(usuariosExistentes.length > 0){
-            throw ({erro:'email já cadastrado no sistema'});
+            throw ({erro:'email já cadastrado no sistema', status: 409});
         }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)){
-            throw new Error("email inválido");
+            throw ({erro:"email inválido", status: 400});
         }
 
         const novoUsuario = await this.repository.criar({
@@ -36,18 +36,18 @@ class UsuarioService {
 
     async autenticar({email, senha}){
         if(!email || !senha){
-            throw new Error('email e senha sao obrigatorios');
+            throw ({erro:'email e senha sao obrigatorios', status: 400});
         }
 
         const usuarios = await this.repository.listarTodos({email});
         const usuario = usuarios[0];
 
         if(!usuario){
-            throw new Error('credenciais invalidas');
+            throw ({erro: 'credenciais invalidas', status: 401});
         }
 
         if(usuario.senha !== senha){
-            throw new Error('credenciais invalidas');
+            throw ({erro: 'credenciais invalidas', status: 401});
         }
 
         return {

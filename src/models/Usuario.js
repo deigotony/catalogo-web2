@@ -24,7 +24,7 @@ Usuario.init({
         allowNull: false
     }
 },
-    {sequelize, modelName: "Usuario", tableName: "usuarios"}
+    {sequelize, modelName: "Usuario", tableName: "usuarios", timestamps: false}
 )
 
 module.exports=Usuario;

@@ -47,7 +47,7 @@ Item.init({
         allowNull: false
     }
 },
-    {sequelize, modelName: "Item", tableName: "itens"}
+    {sequelize, modelName: "Item", tableName: "itens", timestamps: false}
 );
 
 module.exports=Item;

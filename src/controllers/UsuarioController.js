@@ -7,7 +7,7 @@ class UsuarioController {
             const novoUsuario = await usuarioService.cadastrarUsuario({nome, email, senha});
             return res.status(201).json({sucesso: 'usuario cadastrado com sucesso', usuario: novoUsuario});
         }catch(error){
-            return res.status(400).json(error);
+            return res.status(error.status).json(error);
         }
     }
 
@@ -62,7 +62,7 @@ class UsuarioController {
             return res.status(200).json({sucesso: 'login realizado com sucesso', usuario});
         }catch(error){
             console.log("Erro capturado no service:", error.message); 
-            return res.status(400).json({erro: error.message});
+            return res.status(error.status).json({erro: error.message});
         }
     }
 

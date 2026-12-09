@@ -15,7 +15,7 @@ Categoria.init({
         unique: true
     }
 },
-    {sequelize, modelName: "Categoria", tableName: "categorias"}
+    {sequelize, modelName: "Categoria", tableName: "categorias", timestamps: false}
 )
 
 module.exports=Categoria;
