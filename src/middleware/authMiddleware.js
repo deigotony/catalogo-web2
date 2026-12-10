@@ -1,22 +1,34 @@
-const sessoes = {};
+const jwt = require('jsonwebtoken');
 
-function estaAutenticado(req, res, next){
-    const cookieHeader = req.headers.cookie;
-    if(!cookieHeader){
-        return res.status(401).json({erro: 'não autorizado'});
+function estaAutenticado(req, res, next) {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader) {
+        return res.status(401).json({
+            erro: 'Não autorizado'
+        });
     }
 
-    const cookieDaSession = cookieHeader.split('; ').find(row => row.startsWith('sessionId='))
-    let sessionId;
-    if(cookieDaSession){
-        sessionId = cookieDaSession.split('=')[1];
+    const token = authHeader.split(' ')[1];
+
+    if (!token) {
+        return res.status(401).json({
+            erro: 'Token não informado'
+        });
     }
 
-    if (!sessionId || !sessoes[sessionId]) {
-        return res.status(401).json({ erro: 'Sessão expirada ou não autorizada.' });
-    }
-    req.usuario = sessoes[sessionId];
-    next();
-}   
+    try {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-module.exports = {estaAutenticado, sessoes};
+        req.usuario = decoded;
+
+        next();
+
+    } catch (error) {
+        return res.status(401).json({
+            erro: 'Token inválido ou expirado'
+        });
+    }
+}
+
+module.exports = { estaAutenticado };
