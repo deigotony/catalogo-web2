@@ -27,7 +27,7 @@ class UsuarioService {
         if (!emailRegex.test(email)) {
             throw {
                 erro: 'Email inválido',
-                status: 400
+                status: 422
             };
         }
 
@@ -91,6 +91,15 @@ class UsuarioService {
     }
 
     async atualizar(id, dados) {
+        const usuariosExistentes =
+            await this.repository.listarTodos({ email });
+
+        if (usuariosExistentes.length > 0) {
+            throw {
+                erro: 'Email já cadastrado no sistema',
+                status: 409
+            };
+        }
         const usuario = await this.repository.atualizar(id, dados);
 
         if (!usuario || usuario[0] === 0) {

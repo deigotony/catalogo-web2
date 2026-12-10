@@ -74,7 +74,7 @@ class UsuarioController {
             const { id } = req.params;
             const usuario = await usuarioService.excluir(id);
 
-            return res.status(200).json({
+            return res.status(204).json({
                 sucesso: 'Usuário removido com sucesso',
                 usuario
             });
