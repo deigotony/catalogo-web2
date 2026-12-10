@@ -17,7 +17,7 @@ class UsuarioService {
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)){
-            throw ({erro:"email inválido", status: 400});
+            throw ({erro:"email inválido", status: 422});
         }
 
         const novoUsuario = await this.repository.criar({
@@ -83,11 +83,6 @@ class UsuarioService {
         if (!usuario) throw ({erro: "id inválido"});
         return usuario;
     }
-    /*
-    excluir(id, t=undefined){
-        return Usuario.destroy({where: {usuarioId: id}, transaction: t);
-    }*/
-
 }
 
 module.exports = new UsuarioService(UsuarioRepository);
