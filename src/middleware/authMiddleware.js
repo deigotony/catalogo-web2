@@ -1,3 +1,4 @@
+
 const jwt = require('jsonwebtoken');
 
 function estaAutenticado(req, res, next) {
@@ -5,26 +6,45 @@ function estaAutenticado(req, res, next) {
 
     if (!authHeader) {
         return res.status(401).json({
-            erro: 'Não autorizado'
+            erro: 'Não autorizado: token não informado'
         });
     }
 
-    const token = authHeader.split(' ')[1];
+    const partes = authHeader.split(' ');
 
-    if (!token) {
+    if (
+        partes.length !== 2 ||
+        partes[0] !== 'Bearer' ||
+        !partes[1]
+    ) {
         return res.status(401).json({
-            erro: 'Token não informado'
+            erro: 'Formato de token inválido'
+        });
+    }
+
+    const token = partes[1];
+
+    if (!process.env.JWT_SECRET) {
+        console.error('JWT_SECRET não configurado');
+
+        return res.status(500).json({
+            erro: 'Erro interno de configuração'
         });
     }
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(
+            token,
+            process.env.JWT_SECRET
+        );
 
         req.usuario = decoded;
 
-        next();
+        return next();
 
     } catch (error) {
+        console.error('Erro ao validar JWT:', error.message);
+
         return res.status(401).json({
             erro: 'Token inválido ou expirado'
         });

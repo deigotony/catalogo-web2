@@ -1,23 +1,44 @@
+
 const UsuarioRepository = require('../repositories/UsuarioRepository');
 
 class UsuarioService {
-    constructor(repositorio){ // usuarioRepository por padrão
-        this.repository=repositorio;
+    constructor(repositorio) {
+        this.repository = repositorio;
     }
 
-    async cadastrarUsuario({nome, email, senha}){
-        if(!nome || !email || !senha){
-            throw ({erro: 'todos os campos são obrigatórios', status: 400});
-        }
+    dadosPublicos(usuario) {
+        return {
+            usuarioId: usuario.usuarioId,
+            nome: usuario.nome,
+            email: usuario.email
+        };
+    }
 
-        const usuariosExistentes = await this.repository.listarTodos({email: email});
-        if(usuariosExistentes.length > 0){
-            throw ({erro:'email já cadastrado no sistema', status: 409});
+    async cadastrarUsuario({ nome, email, senha }) {
+        if (!nome || !email || !senha) {
+            throw {
+                erro: 'Todos os campos são obrigatórios',
+                status: 400
+            };
         }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)){
-            throw ({erro:"email inválido", status: 400});
+
+        if (!emailRegex.test(email)) {
+            throw {
+                erro: 'Email inválido',
+                status: 400
+            };
+        }
+
+        const usuariosExistentes =
+            await this.repository.listarTodos({ email });
+
+        if (usuariosExistentes.length > 0) {
+            throw {
+                erro: 'Email já cadastrado no sistema',
+                status: 409
+            };
         }
 
         const novoUsuario = await this.repository.criar({
@@ -26,68 +47,76 @@ class UsuarioService {
             senha
         });
 
-        return {
-            usuarioId: novoUsuario.usuarioId,
-            nome: novoUsuario.nome,
-            email: novoUsuario.email,
-            senha: novoUsuario.senha
-        };
-    }   
+        return this.dadosPublicos(novoUsuario);
+    }
 
-    async autenticar({email, senha}){
-        if(!email || !senha){
-            throw ({erro:'email e senha sao obrigatorios', status: 400});
+    async autenticar({ email, senha }) {
+        if (!email || !senha) {
+            throw {
+                erro: 'Email e senha são obrigatórios',
+                status: 400
+            };
         }
 
-        const usuarios = await this.repository.listarTodos({email});
+        const usuarios = await this.repository.listarTodos({ email });
         const usuario = usuarios[0];
 
-        if(!usuario){
-            throw ({erro: 'credenciais invalidas', status: 401});
+        if (!usuario || usuario.senha !== senha) {
+            throw {
+                erro: 'Credenciais inválidas',
+                status: 401
+            };
         }
 
-        if(usuario.senha !== senha){
-            throw ({erro: 'credenciais invalidas', status: 401});
-        }
-
-        return {
-            usuarioId: usuario.usuarioId,
-            nome: usuario.nome,
-            email: usuario.email
-        };
+        return this.dadosPublicos(usuario);
     }
 
-    async buscarPorId(id){
+    async buscarPorId(id) {
         const usuario = await this.repository.buscarPorId(id);
-        if(!usuario){
-            throw ({erro: 'usuario nao encontrado'});
+
+        if (!usuario) {
+            throw {
+                erro: 'Usuário não encontrado',
+                status: 404
+            };
         }
+
+        return this.dadosPublicos(usuario);
+    }
+
+    async listarTodos() {
+        const usuarios = await this.repository.listarTodos();
+
+        return usuarios.map(usuario => this.dadosPublicos(usuario));
+    }
+
+    async atualizar(id, dados) {
+        const usuario = await this.repository.atualizar(id, dados);
+
+        if (!usuario || usuario[0] === 0) {
+            throw {
+                erro: 'Usuário não encontrado',
+                status: 404
+            };
+        }
+
+        return this.buscarPorId(id);
+    }
+
+    async excluir(id) {
+        const usuario = await this.repository.excluir(id);
+
+        if (!usuario) {
+            throw {
+                erro: 'Usuário não encontrado',
+                status: 404
+            };
+        }
+
         return {
-            usuarioId: usuario.usuarioId,
-            nome: usuario.nome,
-            email: usuario.email,
-            senha: usuario.senha
+            usuarioId: id
         };
     }
-
-    async listarTodos(){
-        return await this.repository.listarTodos();
-    }
-    async atualizar(id, dados){
-        const usuario= await this.repository.atualizar(id, dados);
-        if (!usuario) throw ({erro: "id inválido"});
-        return usuario;
-    }
-    async excluir(id){
-        const usuario=await this.repository.excluir(id);
-        if (!usuario) throw ({erro: "id inválido"});
-        return usuario;
-    }
-    /*
-    excluir(id, t=undefined){
-        return Usuario.destroy({where: {usuarioId: id}, transaction: t);
-    }*/
-
 }
 
 module.exports = new UsuarioService(UsuarioRepository);

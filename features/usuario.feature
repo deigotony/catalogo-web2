@@ -53,3 +53,30 @@ Esquema do Cenário: Login de usuário inexistente
     Exemplos:
         |email|
         |teste@gmail.com|        
+
+
+# Testes de autenticação JWT
+
+Cenário: Consultar usuário autenticado com token válido
+    Dado que estou autenticado
+    Quando acesso meus dados
+    Então meus dados devem ser retornados
+    E o código retornado deve ser 200
+
+Cenário: Consultar usuário sem token
+    Dado que não estou autenticado
+    Quando acesso meus dados
+    Então o acesso deve ser negado
+    E o código retornado deve ser 401
+
+Cenário: Consultar usuário com token inválido
+    Dado que possuo um token inválido
+    Quando acesso meus dados
+    Então o acesso deve ser negado
+    E o código retornado deve ser 401
+
+Cenário: Consultar usuário com token expirado
+    Dado que possuo um token expirado
+    Quando acesso meus dados
+    Então o acesso deve ser negado
+    E o código retornado deve ser 401
