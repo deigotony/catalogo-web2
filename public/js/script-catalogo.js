@@ -34,17 +34,25 @@ function criarCard(){
     texto.classList.add("h6");
     texto.textContent=item.descricao;
 
-    const botao=document.createElement("a");
-    botao.classList.add("btn");
-    botao.classList.add("btn-primary");
+    const botao=document.createElement("div");
+    botao.classList.add("card-text");
+    botao.classList.add("h6");
     const nomeCategoria = item.Categorium?.nome;
     botao.textContent="Categoria: " + (nomeCategoria || "Sem categoria");
     botao.setAttribute("href", 'catalogo/'+item.itemId);
 
+    const botao2=document.createElement("a");
+    botao2.classList.add("btn");
+    botao2.classList.add("btn-primary");
+    const nomeUsuario = item.Usuario.nome;
+    botao2.textContent="Usuário: " + (nomeUsuario);
+    botao2.setAttribute("href", 'catalogo/'+item.itemId);
+
     body.appendChild(titulo);
     body.appendChild(texto);
     body.appendChild(botao);
-
+    body.appendChild(botao2);
+    
     card.appendChild(imagem);
     card.appendChild(body);
         
