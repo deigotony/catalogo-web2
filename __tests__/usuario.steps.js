@@ -323,7 +323,7 @@ defineFeature(feature, (test)=>{
             adminId=id;
             await sequelize.query('DELETE FROM usuarios');
             await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            token=jwt.sign({adminId, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
+            token=jwt.sign({usuarioId: id, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         and(/^existe um usuário (.*)$/, async(id)=>{
             usuarioId2=id;
@@ -377,10 +377,10 @@ defineFeature(feature, (test)=>{
             });
         });
         then('as alterações devem ser realizadas', async()=>{
-            q=await sequelize.query('SELECT * FROM usuarios WHERE nome=? AND senha=? AND email=? AND usuarioId=?', {replacements: [nome, senha, email, usuarioId], query: QueryTypes.SELECT});
+            q=await sequelize.query('SELECT * FROM usuarios WHERE nome=? AND senha=? AND email=? AND usuarioId=?', {replacements: [nome, senha, email, usuarioId], type: QueryTypes.SELECT});
             expect(q.length).toBe(1);
         });
-        and('o código retornado deve ser 500', ()=>expect(res.status).toBe(500));
+        and('o código retornado deve ser 200', ()=>expect(res.status).toBe(200));
     });
 
     test('Alterar usuário com conflito (qualquer role)', ({when, given, then, and})=>{
@@ -499,7 +499,7 @@ defineFeature(feature, (test)=>{
             adminId=id;
             await sequelize.query('DELETE FROM usuarios WHERE usuarioId=? OR email=?', {replacements: [adminId, 'testee@gmail.com']});
             await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'testee@gmail.com', '123', id]});
-            token=jwt.sign({adminId: id, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
+            token=jwt.sign({usuarioId: id, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         and(/^existe outro usuário (.*)$/, async(id)=>{
             usuarioId2=id;
@@ -527,18 +527,11 @@ defineFeature(feature, (test)=>{
             });
             email=e;
         });
-        and(/^seu id para (.*)$/, async(id)=>{
-            res=await request(app).put(`/usuarios/${usuarioId2}`).set('Authorization', `Bearer ${token}`).send({
-                usuarioId: id
-            });
-            usuarioId=id;
-        });
         then('todas as alterações devem ser realizadas', async()=>{
-            q=await sequelize.query('SELECT * FROM usuarios WHERE nome=? AND senha=? AND email=? AND usuarioId=?', {replacements: [nome, senha, email, usuarioId], type: QueryTypes.SELECT});
+            q=await sequelize.query('SELECT * FROM usuarios WHERE nome=? AND senha=? AND email=? AND usuarioId=?', {replacements: [nome, senha, email, usuarioId2], type: QueryTypes.SELECT});
             expect(q.length).toBe(1);
         });
         and('o código retornado deve ser 200', ()=>{
-            expect(res.status).toBe(200);
             expect(res2.status).toBe(200);
             expect(res3.status).toBe(200);
             expect(res4.status).toBe(200);

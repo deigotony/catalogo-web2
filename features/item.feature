@@ -28,7 +28,7 @@ Esquema do Cenário: Remoção do próprio item (role: usuário)
     E existe um item <itemId> que pertence a mim
     Quando tento deletar o item
     Então o item deve ser removido
-    E o código retornado deve ser 201
+    E o código retornado deve ser 200
 
     Exemplos:
         |usuarioId|itemId|
@@ -50,7 +50,7 @@ Esquema do Cenário: Remoção de qualquer item (role: admin)
     E existe um item <itemId>
     Quando tento deletar o item
     Então o item deve ser removido
-    E o código retornado deve ser 201
+    E o código retornado deve ser 200
 
     Exemplos:
         |adminId|itemId|

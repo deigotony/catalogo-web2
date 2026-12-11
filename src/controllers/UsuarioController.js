@@ -74,7 +74,7 @@ class UsuarioController {
             const { id } = req.params;
             const usuarioId = req.usuario.usuarioId;
 
-            if (Number(id) !== Number(usuarioId)) {
+            if ((Number(id) !== Number(usuarioId)) && req.usuario.role!=='admin') {
                 return res.status(403).json({ mensagem: 'você não pode excluir outros usuários' });
             }
             const usuario = await usuarioService.excluir(id);

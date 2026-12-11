@@ -91,14 +91,16 @@ class UsuarioService {
     }
 
     async atualizar(id, dados, usuarioAutenticado) {
-        const usuariosExistentes =
-            await this.repository.listarTodos({email: dados.email});
+        if (dados.email!==undefined){
+            const usuariosExistentes =
+                await this.repository.listarTodos({email: dados.email});
 
-        if (usuariosExistentes.length > 0) {
-            throw {
-                erro: 'Email já cadastrado no sistema',
-                status: 409
-            };
+            if (usuariosExistentes.length > 0) {
+                throw {
+                    erro: 'Email já cadastrado no sistema',
+                    status: 409
+                };
+            }
         }
         if (usuarioAutenticado.role!=='admin' && dados.usuarioId!==undefined && Number(dados.usuarioId)!==Number(id)){
             throw{erro: 'você não pode alterar seu ID', status: 403};

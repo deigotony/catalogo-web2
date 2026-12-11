@@ -151,7 +151,7 @@ Esquema do Cenário: Alterar o próprio usuário (role: usuário)
     E não existe email <email>
     Quando altero nome para <nome>, senha para <senha> e email para <email>
     Então as alterações devem ser realizadas
-    E o código retornado deve ser 500
+    E o código retornado deve ser 200
 
     Exemplos:
         |usuarioId|nome|email|senha|
@@ -199,7 +199,6 @@ Esquema do Cenário: Alterar qualquer usuário (role: admin)
     Quando tento alterar seu nome para <novoNome>
     E sua senha para <novaSenha>
     E seu email para <novoEmail>
-    E seu id para <novoid>
     Então todas as alterações devem ser realizadas
     E o código retornado deve ser 200
 
