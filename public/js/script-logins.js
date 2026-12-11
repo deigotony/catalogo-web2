@@ -41,6 +41,7 @@ async function logarUsuario(event){
         const dados=await resposta.json();
 
         if(resposta.ok){
+            localStorage.setItem('token', dados.token);
             alert('login efetuado com sucesso');
             window.location.href = './cadastro.html';
         }else{

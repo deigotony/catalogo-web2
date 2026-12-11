@@ -112,7 +112,8 @@ class UsuarioController {
                 {
                     usuarioId: usuario.usuarioId,
                     email: usuario.email,
-                    nome: usuario.nome
+                    nome: usuario.nome,
+                    role: usuario.role
                 },
                 process.env.JWT_SECRET,
                 {

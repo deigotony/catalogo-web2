@@ -322,7 +322,7 @@ defineFeature(feature, (test)=>{
         given(/^que estou autenticado como (.*)$/, async(id)=>{
             adminId=id;
             await sequelize.query('DELETE FROM usuarios');
-            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId, role) VALUES (?, ?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id, 'admin']});
             token=jwt.sign({usuarioId: id, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         and(/^existe um usuário (.*)$/, async(id)=>{
@@ -498,7 +498,7 @@ defineFeature(feature, (test)=>{
         given(/^que estou autenticado como admin (.*)$/, async (id)=>{
             adminId=id;
             await sequelize.query('DELETE FROM usuarios WHERE usuarioId=? OR email=?', {replacements: [adminId, 'testee@gmail.com']});
-            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'testee@gmail.com', '123', id]});
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId, role) VALUES (?, ?, ?, ?, ?)', {replacements: ['teste', 'testee@gmail.com', '123', id, 'admin']});
             token=jwt.sign({usuarioId: id, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         and(/^existe outro usuário (.*)$/, async(id)=>{

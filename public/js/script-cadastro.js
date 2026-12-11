@@ -18,8 +18,13 @@ async function cadastrarItem(event) {
     }
 
     try {
+        const token = localStorage.getItem('token');
+
         const response = await fetch('/itens', {
             method: 'POST',
+            headers: {
+                'Authorization': `Bearer ${token}`
+            },
             body: formData
         });
 

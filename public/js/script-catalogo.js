@@ -6,9 +6,8 @@ async function mostrarItens(){
     const itens=await resposta.json();
     for (let i=0; i<itens.length; i++){
         item=itens[i];
-        item.imagem='imagens/'+item.imagem; // url da imagem
         const novoItem=criarCard();
-        novoItem.id=item.id;
+        novoItem.id=item.itemId;
         document.getElementById("catalogo").appendChild(novoItem);
     }
 }
@@ -19,7 +18,7 @@ function criarCard(){
 
     const imagem=document.createElement("img");
     imagem.classList.add("card-img-top");
-    imagem.setAttribute("src", item.imagem);
+    imagem.setAttribute("src", item.urlImagem);
     imagem.setAttribute("style", "height:130px");
 
     const body=document.createElement("div");
@@ -38,8 +37,9 @@ function criarCard(){
     const botao=document.createElement("a");
     botao.classList.add("btn");
     botao.classList.add("btn-primary");
-    botao.textContent="Ver mais";
-    botao.setAttribute("href", 'catalogo/'+item.id);
+    const nomeCategoria = item.Categorium?.nome;
+    botao.textContent="Categoria: " + (nomeCategoria || "Sem categoria");
+    botao.setAttribute("href", 'catalogo/'+item.itemId);
 
     body.appendChild(titulo);
     body.appendChild(texto);

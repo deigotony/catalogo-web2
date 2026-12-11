@@ -320,8 +320,8 @@ defineFeature(feature, (test)=>{
             );
 
             await sequelize.query(
-                'INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)',
-                {replacements: ['admin', 'admin@gmail.com', '123', adminId]}
+                'INSERT INTO usuarios (nome, email, senha, usuarioId, role) VALUES (?, ?, ?, ?, ?)',
+                {replacements: ['admin', 'admin@gmail.com', '123', adminId, 'admin']}
             );
 
             token=jwt.sign(
