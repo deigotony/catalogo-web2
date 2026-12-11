@@ -55,7 +55,7 @@ class UsuarioController {
     async alterar(req, res) {
         try {
             const { id } = req.params;
-            const usuario = await usuarioService.atualizar(id, req.body);
+            const usuario = await usuarioService.atualizar(id, req.body, req.usuario);
 
             return res.status(200).json({
                 sucesso: 'Usuário atualizado com sucesso',
@@ -63,8 +63,8 @@ class UsuarioController {
             });
 
         } catch (error) {
-            return res.status(error.status || 500).json({
-                erro: error.erro || 'Erro ao atualizar usuário'
+            return res.status(error.status).json({
+                erro: error.erro
             });
         }
     }
@@ -72,6 +72,11 @@ class UsuarioController {
     async excluir(req, res) {
         try {
             const { id } = req.params;
+            const usuarioId = req.usuario.usuarioId;
+
+            if (Number(id) !== Number(usuarioId)) {
+                return res.status(403).json({ mensagem: 'você não pode excluir outros usuários' });
+            }
             const usuario = await usuarioService.excluir(id);
 
             return res.status(204).json({
@@ -80,7 +85,7 @@ class UsuarioController {
             });
 
         } catch (error) {
-            return res.status(error.status || 500).json({
+            return res.status(error.status).json({
                 erro: error.erro || 'Erro ao excluir usuário'
             });
         }

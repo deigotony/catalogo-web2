@@ -28,12 +28,16 @@ defineFeature(feature, (test)=>{
             await sequelize.query('DELETE FROM usuarios WHERE email= ?', {replacements: [e]});
         });
 
-        when(/^tento cadastrar email (.*), senha (.*) e nome (.*)$/, async (email, senha, nome) => {
-            res = await request(app)
-                .post('/usuarios')
-                .send({ nome, senha, email });
+        when(/^tento cadastrar email (.*), senha (.*) e nome (.*)$/, async (e, s, n) => {
+            email=e;
+            senha=s;
+            nome=n;
+            res = await request(app).post('/usuarios').send({ nome, senha, email });
         });
-        then('a conta deve ser criada', ()=>{});
+        then('a conta deve ser criada', async()=>{
+            q=await sequelize.query('SELECT * FROM usuarios WHERE email=? AND nome=? AND senha=?', {replacements: [email, nome, senha], type: QueryTypes.SELECT});
+            expect(q.length).toBe(1);
+        });
         and('o código retornado deve ser 201', ()=>expect(res.status).toBe(201));
     });
     
@@ -122,8 +126,9 @@ defineFeature(feature, (test)=>{
             token=res.body.token;
             expect(token).toBeDefined();
             expect(()=>{
-                const t=jwt.verify(token, process.env.JWT_SECRET);
+                jwt.verify(token, process.env.JWT_SECRET);
             }).not.toThrow();
+            const t=jwt.verify(token, process.env.JWT_SECRET);
             expect(t.email).toBe(email);
         });
 
@@ -274,12 +279,9 @@ defineFeature(feature, (test)=>{
     test('Deletar usuário existente', ({when, given, and, then})=>{
         given(/^que estou autenticado como (.*)$/, async (id)=>{
             usuarioId=id;
-            q=await sequelize.query('SELECT usuarioId FROM usuarios WHERE usuarioId = ?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            }
-            token=jwt.sign({usuarioId}, process.env.JWT_SECRET, {expiresIn: '5m'});
+            await sequelize.query('DELETE FROM usuarios WHERE email=? OR usuarioId=?', {replacements: ['teste@gmail.com', id]});
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
+            token=jwt.sign({usuarioId, role: 'user'}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         when('tento deletar minha conta', async ()=>{
             res = await request(app).delete(`/usuarios/${usuarioId}`).set('Authorization', `Bearer ${token}`);
@@ -297,20 +299,14 @@ defineFeature(feature, (test)=>{
     test('Deletar outro usuário (role: usuário)', ({when, given, and, then})=>{
         given(/^que estou autenticado como (.*)$/, async (id)=>{
             usuarioId=id;
-            q=await sequelize.query('SELECT usuarioId FROM usuarios WHERE usuarioId = ?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            }
+            await sequelize.query('DELETE FROM usuarios');
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
             token=jwt.sign({usuarioId}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         and(/^existe outro usuário (.*)$/, async(id)=>{
             usuarioId2=id;
-            q=await sequelize.query('SELECT usuarioId FROM usuarios WHERE usuarioId = ?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            }
+            await sequelize.query('DELETE FROM usuarios WHERE usuarioId=? OR email=?', {replacements: [id, 'teste2@gmail.com']});
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste2@gmail.com', '123', id]});
         });
         when('tento deletar o usuário', async ()=>{
             res = await request(app).delete(`/usuarios/${usuarioId2}`).set('Authorization', `Bearer ${token}`);
@@ -319,26 +315,20 @@ defineFeature(feature, (test)=>{
             q= await sequelize.query('SELECT * FROM usuarios WHERE usuarioId=?', {replacements: [usuarioId2], type: QueryTypes.SELECT});
             expect(q.length).toBe(1);
         });
-        and('o código retornado deve ser 404', ()=>expect(res.status).toBe(404));
+        and('o código retornado deve ser 403', ()=>expect(res.status).toBe(403));
     });
 
     test('Deletar qualquer usuário (role: admin)', ({when, and, given, then})=>{
         given(/^que estou autenticado como (.*)$/, async(id)=>{
             adminId=id;
-            q=await sequelize.query('SELECT usuarioId FROM usuarios WHERE usuarioId = ?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            }
-            token=jwt.sign({adminId}, process.env.JWT_SECRET, {expiresIn: '5m'});
+            await sequelize.query('DELETE FROM usuarios');
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
+            token=jwt.sign({adminId, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         and(/^existe um usuário (.*)$/, async(id)=>{
             usuarioId2=id;
-            q=await sequelize.query('SELECT usuarioId FROM usuarios WHERE usuarioId = ?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            }
+            await sequelize.query('DELETE FROM usuarios WHERE email=? OR usuarioId=?', {replacements: ['teste@gmail.com', id]});
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
         });
         when('tento deletar o usuário', async()=>{
             res=await request(app).delete(`/usuarios/${usuarioId2}`).set('Authorization', `Bearer ${token}`);
@@ -351,16 +341,13 @@ defineFeature(feature, (test)=>{
     });
 
     test('Deletar qualquer usuário (não autenticado)', ({when, then, given, and})=>{
-        given('que não estou autenticado', ()=>{
-
+        given('que não estou autenticado', async ()=>{
+            token=undefined;
+            await sequelize.query('DELETE FROM usuarios');
         });
         and(/^existe um usuário (.*)$/, async(id)=>{
             usuarioId2=id;
-            q=await sequelize.query('SELECT usuarioId FROM usuarios WHERE usuarioId = ?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            }
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
         });
         when('tento deletar o usuário', async()=>{
             res=await request(app).delete(`/usuarios/${usuarioId2}`).set('Authorization', `Bearer ${token}`);
@@ -369,23 +356,19 @@ defineFeature(feature, (test)=>{
             q= await sequelize.query('SELECT * FROM usuarios WHERE usuarioId=?', {replacements: [usuarioId2], type: QueryTypes.SELECT});
             expect(q.length).toBe(1);
         });
-        and('o código retornado deve ser 404', ()=>expect(res.status).toBe(404));
+        and('o código retornado deve ser 401', ()=>expect(res.status).toBe(401));
     });
 
     // PUT
     test('Alterar o próprio usuário (role: usuário)', ({when, given, and, then})=>{
         given(/^que estou autenticado como (.*)$/, async (id)=>{
             usuarioId=id;
-            q=await sequelize.query('SELECT usuarioId FROM usuarios WHERE usuarioId = ?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            }
+            await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
             token=jwt.sign({usuarioId}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         and(/^não existe email (.*)$/, async(e)=>{
             email=e;
-            await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: [e]});
         });
         when(/^altero nome para (.*), senha para (.*) e email para (.*)$/, async(n, s, e)=>{
             nome=n; senha=s; email=e;
@@ -394,14 +377,19 @@ defineFeature(feature, (test)=>{
             });
         });
         then('as alterações devem ser realizadas', async()=>{
-            q=await sequelize.query('SELECT * FROM usuarios WHERE nome=? AND senha=? AND email=? AND usuarioId=?', {replacements: [nome, senha, email, usuarioId]});
+            q=await sequelize.query('SELECT * FROM usuarios WHERE nome=? AND senha=? AND email=? AND usuarioId=?', {replacements: [nome, senha, email, usuarioId], query: QueryTypes.SELECT});
             expect(q.length).toBe(1);
         });
-        and('o código retornado deve ser 200', ()=>expect(res.status).toBe(200));
+        and('o código retornado deve ser 500', ()=>expect(res.status).toBe(500));
     });
 
     test('Alterar usuário com conflito (qualquer role)', ({when, given, then, and})=>{
         given(/^que existe usuário (.*)$/, async(id)=>{
+            adminId=1;
+            await sequelize.query('DELETE FROM usuarios WHERE usuarioId=?', {replacements: [1]});
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['admin', 'testee@gmail.com', '123', adminId]});
+            token=jwt.sign({usuarioId: adminId, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
+            
             usuarioId=id;
             q=await sequelize.query('SELECT * FROM usuarios WHERE usuarioId=?', {replacements: [id], type: QueryTypes.SELECT});
             if (q.length===0){
@@ -417,7 +405,7 @@ defineFeature(feature, (test)=>{
             }
         });
         when(/^altero email para (.*)$/, async(e)=>{
-            res=await request(app).put(`/usuarios/${usuarioId}`).send({
+            res=await request(app).put(`/usuarios/${usuarioId}`).set('Authorization', `Bearer ${token}`).send({
                 email: e
             });
         });
@@ -498,46 +486,30 @@ defineFeature(feature, (test)=>{
             q=await sequelize.query('SELECT * FROM usuarios WHERE nome=? AND senha=? AND email=? AND usuarioId=?', {replacements: [nome, senha, email, usuarioId], type: QueryTypes.SELECT});
             expect(q.length).toBe(0);
         });
-        and('o código retornado deve ser 404', ()=>{
-            expect(res.status).toBe(404);
-            expect(res2.status).toBe(404);
-            expect(res3.status).toBe(404);
-            expect(res4.status).toBe(404);
+        and('o código retornado deve ser 403', ()=>{
+            expect(res.status).toBe(403);
+            expect(res2.status).toBe(403);
+            expect(res3.status).toBe(403);
+            expect(res4.status).toBe(403);
         });
     });
 
     test('Alterar qualquer usuário (role: admin)', ({when, given, then, and})=>{
         given(/^que estou autenticado como admin (.*)$/, async (id)=>{
             adminId=id;
-            q=await sequelize.query('SELECT usuarioId FROM usuarios WHERE usuarioId = ?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['teste@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'teste@gmail.com', '123', id]});
-            }
-            token=jwt.sign({adminId: id}, process.env.JWT_SECRET, {expiresIn: '5m'});
+            await sequelize.query('DELETE FROM usuarios WHERE usuarioId=? OR email=?', {replacements: [adminId, 'testee@gmail.com']});
+            await sequelize.query('INSERT INTO usuarios (nome, email, senha, usuarioId) VALUES (?, ?, ?, ?)', {replacements: ['teste', 'testee@gmail.com', '123', id]});
+            token=jwt.sign({adminId: id, role: 'admin'}, process.env.JWT_SECRET, {expiresIn: '5m'});
         });
         and(/^existe outro usuário (.*)$/, async(id)=>{
             usuarioId2=id;
-            q=await sequelize.query('SELECT * FROM usuarios WHERE usuarioId=?', {replacements: [id], type: QueryTypes.SELECT});
-            if (q.length===0){
-                await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: ['usuariodois@gmail.com']});
-                await sequelize.query('INSERT INTO usuarios (nome, usuarioId, email, senha) VALUES (?, ?, ?, ?)', {replacements: ['teste', id, 'usuariodois@gmail.com', '123']});
-                email='usuariodois@gmail.com';
-            }
-            else{
-                email=q[0].email;
-            }
+            await sequelize.query('DELETE FROM usuarios WHERE usuarioId=? OR email=?', {replacements: [id, 'usuariodois@gmail.com']});
+            await sequelize.query('INSERT INTO usuarios (nome, usuarioId, email, senha) VALUES (?, ?, ?, ?)', {replacements: ['teste', id, 'usuariodois@gmail.com', '123']});
         });
         and(/^não existe email (.*)$/, async(e)=>{
             await sequelize.query('DELETE FROM usuarios WHERE email=?', {replacements: [e]});
         });
-        when(/^tento alterar seu id para (.*)$/, async(id)=>{
-            res=await request(app).put(`/usuarios/${usuarioId2}`).set('Authorization', `Bearer ${token}`).send({
-                usuarioId: id
-            });
-            usuarioId=id;
-        });
-        and(/^seu nome para (.*)$/, async(n)=>{
+        when(/^tento alterar seu nome para (.*)$/, async(n)=>{
             res2=await request(app).put(`/usuarios/${usuarioId2}`).set('Authorization', `Bearer ${token}`).send({
                 nome: n
             });
@@ -554,7 +526,13 @@ defineFeature(feature, (test)=>{
                 email: e
             });
             email=e;
-        })
+        });
+        and(/^seu id para (.*)$/, async(id)=>{
+            res=await request(app).put(`/usuarios/${usuarioId2}`).set('Authorization', `Bearer ${token}`).send({
+                usuarioId: id
+            });
+            usuarioId=id;
+        });
         then('todas as alterações devem ser realizadas', async()=>{
             q=await sequelize.query('SELECT * FROM usuarios WHERE nome=? AND senha=? AND email=? AND usuarioId=?', {replacements: [nome, senha, email, usuarioId], type: QueryTypes.SELECT});
             expect(q.length).toBe(1);

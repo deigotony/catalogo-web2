@@ -90,9 +90,9 @@ class UsuarioService {
         return usuarios.map(usuario => this.dadosPublicos(usuario));
     }
 
-    async atualizar(id, dados) {
+    async atualizar(id, dados, usuarioAutenticado) {
         const usuariosExistentes =
-            await this.repository.listarTodos({ email });
+            await this.repository.listarTodos({email: dados.email});
 
         if (usuariosExistentes.length > 0) {
             throw {
@@ -100,6 +100,17 @@ class UsuarioService {
                 status: 409
             };
         }
+        if (usuarioAutenticado.role!=='admin' && dados.usuarioId!==undefined && Number(dados.usuarioId)!==Number(id)){
+            throw{erro: 'você não pode alterar seu ID', status: 403};
+        }
+
+        if (usuarioAutenticado.role!=='admin' && String(usuarioAutenticado.usuarioId) !== String(id)){
+            throw{
+                erro: 'você não pode alterar os dados de outros usuários',
+                status: 403
+            }
+        }
+
         const usuario = await this.repository.atualizar(id, dados);
 
         if (!usuario || usuario[0] === 0) {

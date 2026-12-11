@@ -22,6 +22,11 @@ Usuario.init({
     senha:{
         type: DataTypes.STRING,
         allowNull: false
+    },
+    role: {
+        type: DataTypes.ENUM('user', 'admin'),
+        allowNull: false,
+        defaultValue: 'user'
     }
 },
     {sequelize, modelName: "Usuario", tableName: "usuarios", timestamps: false}

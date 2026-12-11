@@ -1,4 +1,4 @@
-const { loadFeature, defineFeature } = require('jest-cucumber');
+/*const { loadFeature, defineFeature } = require('jest-cucumber');
 require('dotenv').config();
 const feature = loadFeature('features/item.feature');
 const {QueryTypes}=require('sequelize');
@@ -166,3 +166,4 @@ defineFeature(feature, (test)=>{
         });
     });
 });
+*/

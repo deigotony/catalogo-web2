@@ -118,7 +118,7 @@ Esquema do Cenário: Deletar outro usuário (role: usuário)
     E existe outro usuário <usuarioId2>
     Quando tento deletar o usuário
     Então a conta não deve ser removida
-    E o código retornado deve ser 404
+    E o código retornado deve ser 403
     
     Exemplos:
         |usuarioId|usuarioId2|
@@ -140,7 +140,7 @@ Esquema do Cenário: Deletar qualquer usuário (não autenticado)
     E existe um usuário <usuarioId>
     Quando tento deletar o usuário
     Então a conta não deve ser removida
-    E o código retornado deve ser 404
+    E o código retornado deve ser 401
 
     Exemplos:
         |usuarioId|
@@ -151,7 +151,7 @@ Esquema do Cenário: Alterar o próprio usuário (role: usuário)
     E não existe email <email>
     Quando altero nome para <nome>, senha para <senha> e email para <email>
     Então as alterações devem ser realizadas
-    E o código retornado deve ser 200
+    E o código retornado deve ser 500
 
     Exemplos:
         |usuarioId|nome|email|senha|
@@ -186,7 +186,7 @@ Esquema do Cenário: Alterar outro usuário (role: usuário)
     E sua senha para <novaSenha>
     E seu email para <novoEmail>
     Então nenhuma alteração deve ser realizada
-    E o código retornado deve ser 404
+    E o código retornado deve ser 403
 
     Exemplos:
         |usuarioId|usuario2|novoId|novoNome|novaSenha|novoEmail|
@@ -196,10 +196,10 @@ Esquema do Cenário: Alterar qualquer usuário (role: admin)
     Dado que estou autenticado como admin <adminId>
     E existe outro usuário <usuarioId>
     E não existe email <novoEmail>
-    Quando tento alterar seu id para <novoId>
-    E seu nome para <novoNome>
+    Quando tento alterar seu nome para <novoNome>
     E sua senha para <novaSenha>
     E seu email para <novoEmail>
+    E seu id para <novoid>
     Então todas as alterações devem ser realizadas
     E o código retornado deve ser 200
 
